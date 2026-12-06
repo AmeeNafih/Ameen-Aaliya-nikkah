@@ -275,6 +275,7 @@ textarea {
   z-index: 900;
   display: grid;
   place-items: center;
+  cursor: pointer;
   pointer-events: auto;
 }
 

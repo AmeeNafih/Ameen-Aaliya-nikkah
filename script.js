@@ -23,8 +23,8 @@ const CONFIG = {
 
   // Venue & Location
   venueName: "Muhyidheen Juma Masjid",
-  venueArea: "Erattupetta, Aruvithura, Kottayam, Kerala",
-  venueAddress: "Muhyidheen Juma Masjid, Erattupetta, Aruvithura, Kottayam, Kerala",
+  venueArea: "Erattupetta, Kottayam, Kerala",
+  venueAddress: "Muhyidheen Juma Masjid, Erattupetta, Kottayam, Kerala",
   mapUrl: "https://maps.app.goo.gl/xpNLeyqKsWgZ9dVJ6",
   coordinates: {
     lat: 9.685854,
@@ -873,7 +873,7 @@ function setupMagneticButtons() {
 }
 
 /* ==========================================================================
-   7. BACKGROUND MUSIC PLAYER (USER-GESTURE START, SAFE SILENT FAILURE)
+   7. BACKGROUND MUSIC PLAYER (NATIVE HTML5 AUDIO, USER-GESTURE START)
    ========================================================================== */
 function setupBackgroundMusic() {
   const toggleBtn = document.getElementById("audio-toggle");
@@ -891,13 +891,12 @@ function setupBackgroundMusic() {
   let isPlaying = false;
   let audioAvailable = true;
   let fadeRaf = null;
-  let audioCtx = null;
-  let gainNode = null;
-  let sourceConnected = false;
+  let hasStartedOnce = false;
 
+  // Use native <audio> without createMediaElementSource so iOS silent-switch &
+  // mobile in-app browsers (WhatsApp/Instagram) always play through Media channel.
   audioEl.preload = "metadata";
   audioEl.loop = true;
-  audioEl.volume = 0;
 
   function setToggleUI(playing) {
     toggleBtn.classList.toggle("is-playing", playing);
@@ -915,55 +914,11 @@ function setupBackgroundMusic() {
     toggleBtn.hidden = true;
   }
 
-  // Handle missing or unreadable audio file silently without throwing
-  audioEl.addEventListener("error", disableAudioSilently);
-  audioEl.src = CONFIG.audio.src;
-  toggleBtn.hidden = false;
-  setToggleUI(false);
-
-  // Route through Web Audio GainNode when possible so volume fades work on iOS Safari too
-  function ensureAudioGraph() {
-    if (sourceConnected) {
-      if (audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-      return true;
-    }
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return false;
+  function setVolumeSafe(val) {
     try {
-      audioCtx = new AudioCtx();
-      const source = audioCtx.createMediaElementSource(audioEl);
-      gainNode = audioCtx.createGain();
-      gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
-      source.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      audioEl.volume = 1;
-      sourceConnected = true;
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-      return true;
+      audioEl.volume = Math.min(Math.max(val, 0), 1);
     } catch {
-      return false;
-    }
-  }
-
-  function getCurrentLevel() {
-    if (sourceConnected && gainNode) return gainNode.gain.value;
-    return audioEl.volume;
-  }
-
-  function setLevel(val) {
-    const clamped = Math.min(Math.max(val, 0), 1);
-    if (sourceConnected && gainNode && audioCtx) {
-      gainNode.gain.setValueAtTime(clamped, audioCtx.currentTime);
-    } else {
-      try {
-        audioEl.volume = clamped;
-      } catch {
-        // Ignore read-only volume errors on iOS Safari fallback
-      }
+      // iOS Safari treats HTMLMediaElement.volume as read-only (stays at 1.0)
     }
   }
 
@@ -973,7 +928,7 @@ function setupBackgroundMusic() {
     function step(now) {
       const progress = durationMs <= 0 ? 1 : Math.min((now - start) / durationMs, 1);
       const eased = 1 - Math.pow(1 - progress, 2);
-      setLevel(from + (to - from) * eased);
+      setVolumeSafe(from + (to - from) * eased);
       if (progress < 1) {
         fadeRaf = requestAnimationFrame(step);
       } else {
@@ -984,52 +939,67 @@ function setupBackgroundMusic() {
     fadeRaf = requestAnimationFrame(step);
   }
 
+  audioEl.addEventListener("error", disableAudioSilently);
+  audioEl.addEventListener("playing", () => {
+    if (!audioAvailable || manualMute) return;
+    isPlaying = true;
+    setToggleUI(true);
+  });
+  audioEl.addEventListener("pause", () => {
+    isPlaying = false;
+    setToggleUI(false);
+  });
+
+  audioEl.src = CONFIG.audio.src;
+  toggleBtn.hidden = false;
+  setToggleUI(false);
+
   function playWithFadeIn() {
     if (!audioAvailable || manualMute) return;
-    ensureAudioGraph();
-    setLevel(0);
+    setVolumeSafe(0);
     let playPromise;
     try {
       playPromise = audioEl.play();
     } catch {
       return;
     }
+
+    const onStarted = () => {
+      if (!audioAvailable || manualMute) {
+        audioEl.pause();
+        return;
+      }
+      isPlaying = true;
+      setToggleUI(true);
+      rampVolume(0, targetVol, fadeInMs);
+    };
+
     if (playPromise && typeof playPromise.then === "function") {
       playPromise
-        .then(() => {
-          if (!audioAvailable || manualMute) {
-            audioEl.pause();
-            return;
-          }
-          isPlaying = true;
-          setToggleUI(true);
-          rampVolume(0, targetVol, fadeInMs);
-        })
+        .then(onStarted)
         .catch(() => {
           isPlaying = false;
           setToggleUI(false);
         });
     } else {
-      isPlaying = true;
-      setToggleUI(true);
-      rampVolume(0, targetVol, fadeInMs);
+      onStarted();
     }
   }
 
-  function pauseWithFadeOut(onPaused) {
+  function pauseWithFadeOut() {
     if (fadeRaf) cancelAnimationFrame(fadeRaf);
-    const current = getCurrentLevel();
-    rampVolume(current, 0, fadeOutMs, () => {
+    const startVol = typeof audioEl.volume === "number" ? audioEl.volume : targetVol;
+    rampVolume(startVol, 0, fadeOutMs, () => {
       audioEl.pause();
       isPlaying = false;
       setToggleUI(false);
-      if (onPaused) onPaused();
     });
   }
 
   toggleBtn.addEventListener("click", () => {
     if (!audioAvailable) return;
-    if (isPlaying) {
+    hasStartedOnce = true;
+    if (isPlaying || !audioEl.paused) {
       manualMute = true;
       sessionStorage.setItem(SESSION_MUTE_KEY, "true");
       pauseWithFadeOut();
@@ -1043,13 +1013,13 @@ function setupBackgroundMusic() {
   document.addEventListener("visibilitychange", () => {
     if (!audioAvailable) return;
     if (document.hidden) {
-      if (isPlaying) {
+      if (isPlaying || !audioEl.paused) {
         if (fadeRaf) cancelAnimationFrame(fadeRaf);
         audioEl.pause();
         isPlaying = false;
         setToggleUI(false);
       }
-    } else if (!manualMute && audioEl.dataset.started === "true") {
+    } else if (!manualMute && hasStartedOnce) {
       playWithFadeIn();
     }
   });
@@ -1057,7 +1027,7 @@ function setupBackgroundMusic() {
   return {
     startFromGesture() {
       if (!audioAvailable) return;
-      audioEl.dataset.started = "true";
+      hasStartedOnce = true;
       if (!manualMute) {
         playWithFadeIn();
       }
