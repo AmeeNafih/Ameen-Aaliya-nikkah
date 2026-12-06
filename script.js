@@ -31,18 +31,29 @@ const CONFIG = {
     lng: 76.7790736,
   },
 
-  // RSVP & Sharing
+  // Site, RSVP & Sharing
+  siteUrl: "https://ameen-aaliya-nikkah.vercel.app/",
   // International format without '+' or spaces (e.g. "919020646620")
   whatsappNumber: "919020646620",
   shareTitle: "Ameen & Aaliya | Nikah Invitation",
   shareText:
-    "In the name of Allah, Ameen & Aaliya warmly invite you to their Nikah on Thursday, 28 January 2027 at 11:30 AM IST at Muhyidheen Juma Masjid, Erattupetta.",
+    "In the name of Allah, Ameen & Aaliya warmly invite you to our Nikah on Thursday, 28 January 2027 at 11:30 AM IST at Muhyidheen Juma Masjid, Erattupetta.",
+
+  // Background Music (soft, loopable track supplied at assets/music.mp3)
+  audio: {
+    enabled: true,
+    src: "assets/music.mp3",
+    volume: 0.3,
+    fadeInMs: 2000,
+    fadeOutMs: 450,
+  },
 
   // Experience Toggles
-  enableAudio: true,
   enableLoader: true,
-  loaderAutoOpenDelay: 900, // ms before the sealed card gracefully opens automatically
+  loaderAutoOpenDelay: 0, // 0 = wait for "Open Invitation" tap so music starts on user gesture
 };
+
+let musicController = null;
 
 /* ==========================================================================
    INITIALIZATION
@@ -54,11 +65,13 @@ document.addEventListener("DOMContentLoaded", () => {
     "ontouchstart" in window;
 
   bindConfigToDOM();
+  applyPersonalisedGreeting();
   setupCalendarActions();
   setupCountdown();
+  setupRsvpAndShare();
 
-  if (CONFIG.enableAudio) {
-    setupAmbientAudio();
+  if (CONFIG.audio && CONFIG.audio.enabled) {
+    musicController = setupBackgroundMusic();
   }
 
   if (!isTouchDevice && !prefersReducedMotion) {
@@ -132,6 +145,36 @@ function bindConfigToDOM() {
 }
 
 /* ==========================================================================
+   1b. PERSONALISED GUEST GREETING (?to=Name)
+   ========================================================================== */
+function applyPersonalisedGreeting() {
+  const greetingEl = document.getElementById("hero-greeting");
+  if (!greetingEl) return;
+
+  const rawTo = new URLSearchParams(window.location.search).get("to");
+  if (!rawTo) {
+    greetingEl.hidden = true;
+    return;
+  }
+
+  // Strip angle brackets/control chars, normalize whitespace, limit to 40 chars
+  const sanitized = rawTo
+    .replace(/[<>]/g, "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+
+  if (!sanitized) {
+    greetingEl.hidden = true;
+    return;
+  }
+
+  greetingEl.textContent = `Dear ${sanitized},`;
+  greetingEl.hidden = false;
+}
+
+/* ==========================================================================
    2. CALENDAR (.ics DOWNLOAD & GOOGLE CALENDAR)
    ========================================================================== */
 function formatUtcForCalendar(date) {
@@ -152,15 +195,17 @@ function setupCalendarActions() {
   const startUtc = formatUtcForCalendar(startDate);
   const endUtc = formatUtcForCalendar(endDate);
 
-  // Google Calendar link
+  // Google Calendar link (IST / Asia/Kolkata)
   const gcalBtn = document.getElementById("gcal-btn");
   if (gcalBtn) {
+    const endHour = String(11 + CONFIG.eventDurationHours).padStart(2, "0");
     const params = new URLSearchParams({
       action: "TEMPLATE",
       text: CONFIG.eventTitle,
-      dates: `${startUtc}/${endUtc}`,
+      dates: `20270128T113000/20270128T${endHour}3000`,
+      ctz: "Asia/Kolkata",
       location: CONFIG.venueAddress,
-      details: `${CONFIG.shareText}\n\nDirections: ${CONFIG.mapUrl}`,
+      details: `Nikah of ${CONFIG.groomFullName} & ${CONFIG.brideFullName} on ${CONFIG.dateDisplay} at ${CONFIG.timeDisplay} IST.`,
     });
     gcalBtn.href = `https://calendar.google.com/calendar/render?${params.toString()}`;
   }
@@ -260,6 +305,7 @@ function setupCountdown() {
     updateUnit(hoursEl, "hours", String(hours).padStart(2, "0"));
     updateUnit(minutesEl, "minutes", String(minutes).padStart(2, "0"));
     updateUnit(secondsEl, "seconds", String(seconds).padStart(2, "0"));
+    gridEl.classList.add("is-ready");
     return true;
   }
 
@@ -411,10 +457,16 @@ function runEntranceAndAnimations(prefersReducedMotion) {
 
   if (!hasGsap) {
     // Graceful no-GSAP fallback
-    setTimeout(() => {
+    const openFallback = () => {
+      if (musicController) musicController.startFromGesture();
       loader.classList.add("is-done");
       document.body.classList.remove("is-locked");
-    }, CONFIG.loaderAutoOpenDelay);
+    };
+    if (openBtn) openBtn.addEventListener("click", openFallback);
+    loader.addEventListener("click", openFallback);
+    if (CONFIG.loaderAutoOpenDelay > 0) {
+      setTimeout(openFallback, CONFIG.loaderAutoOpenDelay);
+    }
     return;
   }
 
@@ -422,16 +474,21 @@ function runEntranceAndAnimations(prefersReducedMotion) {
   gsap.set(".hero__bismillah", { opacity: 0, y: 18 });
   gsap.set(heroCharTargets, { yPercent: 115, opacity: 0 });
   gsap.set(".hero__amp", { scale: 0.7, opacity: 0 });
-  gsap.set(".hero__subtitle, .hero__date", { opacity: 0, y: 14 });
+  gsap.set(".hero__greeting, .hero__subtitle, .hero__date", { opacity: 0, y: 14 });
   gsap.set(".hero__scroll", { opacity: 0 });
   gsap.set(".hero-arch-star", { scale: 0, opacity: 0, transformOrigin: "center" });
 
   let loaderOpened = false;
   document.body.classList.add("is-locked");
 
-  function openInvitation() {
+  function openInvitation(isUserGesture = false) {
     if (loaderOpened) return;
     loaderOpened = true;
+
+    // Trigger music synchronously inside the "Open Invitation" tap gesture (iOS Safari / Android Chrome)
+    if (isUserGesture && musicController) {
+      musicController.startFromGesture();
+    }
 
     const tl = gsap.timeline();
 
@@ -538,7 +595,7 @@ function runEntranceAndAnimations(prefersReducedMotion) {
         "-=0.45"
       )
       .to(
-        ".hero__subtitle, .hero__date",
+        ".hero__greeting, .hero__subtitle, .hero__date",
         {
           opacity: 1,
           y: 0,
@@ -559,11 +616,18 @@ function runEntranceAndAnimations(prefersReducedMotion) {
       );
   }
 
+  const handleOpenClick = (e) => {
+    e.stopPropagation();
+    openInvitation(true);
+  };
+
   if (openBtn) {
-    openBtn.addEventListener("click", openInvitation);
+    openBtn.addEventListener("click", handleOpenClick);
   }
-  loader.addEventListener("click", openInvitation);
-  setTimeout(openInvitation, CONFIG.loaderAutoOpenDelay);
+  loader.addEventListener("click", handleOpenClick);
+  if (CONFIG.loaderAutoOpenDelay > 0) {
+    setTimeout(() => openInvitation(false), CONFIG.loaderAutoOpenDelay);
+  }
 
   if (hasScrollTrigger) {
     setupScrollAnimations();
@@ -812,71 +876,325 @@ function setupMagneticButtons() {
 }
 
 /* ==========================================================================
-   7. AMBIENT AUDIO TOGGLE (WEB AUDIO API — MUTE BY DEFAULT)
+   7. BACKGROUND MUSIC PLAYER (USER-GESTURE START, SAFE SILENT FAILURE)
    ========================================================================== */
-function setupAmbientAudio() {
+function setupBackgroundMusic() {
   const toggleBtn = document.getElementById("audio-toggle");
-  if (!toggleBtn) return;
-
-  toggleBtn.hidden = false;
-  let audioCtx = null;
-  let masterGain = null;
-  let isPlaying = false;
-
-  function initAudioEngine() {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return false;
-
-    audioCtx = new AudioCtx();
-    masterGain = audioCtx.createGain();
-    masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(520, audioCtx.currentTime);
-
-    filter.connect(masterGain);
-    masterGain.connect(audioCtx.destination);
-
-    // Serene warm drone chord (D3, A3, F#4)
-    const freqs = [146.83, 220.0, 369.99];
-    freqs.forEach((f, idx) => {
-      const osc = audioCtx.createOscillator();
-      const oscGain = audioCtx.createGain();
-      osc.type = idx === 0 ? "sine" : "triangle";
-      osc.frequency.setValueAtTime(f, audioCtx.currentTime);
-      oscGain.gain.setValueAtTime(idx === 0 ? 0.45 : 0.2, audioCtx.currentTime);
-      osc.connect(oscGain);
-      oscGain.connect(filter);
-      osc.start();
-    });
-
-    return true;
+  const audioEl = document.getElementById("bg-music");
+  if (!toggleBtn || !audioEl || !CONFIG.audio || !CONFIG.audio.src) {
+    return null;
   }
 
-  toggleBtn.addEventListener("click", async () => {
-    if (!audioCtx && !initAudioEngine()) return;
-    if (audioCtx.state === "suspended") {
-      await audioCtx.resume();
-    }
+  const SESSION_MUTE_KEY = "nikah_audio_muted";
+  const targetVol = Math.min(Math.max(CONFIG.audio.volume ?? 0.3, 0), 1);
+  const fadeInMs = CONFIG.audio.fadeInMs ?? 2000;
+  const fadeOutMs = CONFIG.audio.fadeOutMs ?? 450;
 
-    const now = audioCtx.currentTime;
-    if (!isPlaying) {
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
-      masterGain.gain.exponentialRampToValueAtTime(0.055, now + 1.1);
-      isPlaying = true;
-      toggleBtn.classList.add("is-playing");
-      toggleBtn.setAttribute("aria-pressed", "true");
-      toggleBtn.setAttribute("aria-label", "Mute ambient sound");
+  let manualMute = sessionStorage.getItem(SESSION_MUTE_KEY) === "true";
+  let isPlaying = false;
+  let audioAvailable = true;
+  let fadeRaf = null;
+  let audioCtx = null;
+  let gainNode = null;
+  let sourceConnected = false;
+
+  audioEl.preload = "metadata";
+  audioEl.loop = true;
+  audioEl.volume = 0;
+
+  function setToggleUI(playing) {
+    toggleBtn.classList.toggle("is-playing", playing);
+    toggleBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    toggleBtn.setAttribute(
+      "aria-label",
+      playing ? "Mute background music" : "Unmute background music"
+    );
+  }
+
+  function disableAudioSilently() {
+    audioAvailable = false;
+    isPlaying = false;
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    toggleBtn.hidden = true;
+  }
+
+  // Handle missing or unreadable audio file silently without throwing
+  audioEl.addEventListener("error", disableAudioSilently);
+  audioEl.src = CONFIG.audio.src;
+  toggleBtn.hidden = false;
+  setToggleUI(false);
+
+  // Route through Web Audio GainNode when possible so volume fades work on iOS Safari too
+  function ensureAudioGraph() {
+    if (sourceConnected) {
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return true;
+    }
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+    try {
+      audioCtx = new AudioCtx();
+      const source = audioCtx.createMediaElementSource(audioEl);
+      gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+      source.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      audioEl.volume = 1;
+      sourceConnected = true;
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getCurrentLevel() {
+    if (sourceConnected && gainNode) return gainNode.gain.value;
+    return audioEl.volume;
+  }
+
+  function setLevel(val) {
+    const clamped = Math.min(Math.max(val, 0), 1);
+    if (sourceConnected && gainNode && audioCtx) {
+      gainNode.gain.setValueAtTime(clamped, audioCtx.currentTime);
     } else {
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
-      masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+      try {
+        audioEl.volume = clamped;
+      } catch {
+        // Ignore read-only volume errors on iOS Safari fallback
+      }
+    }
+  }
+
+  function rampVolume(from, to, durationMs, onDone) {
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    const start = performance.now();
+    function step(now) {
+      const progress = durationMs <= 0 ? 1 : Math.min((now - start) / durationMs, 1);
+      const eased = 1 - Math.pow(1 - progress, 2);
+      setLevel(from + (to - from) * eased);
+      if (progress < 1) {
+        fadeRaf = requestAnimationFrame(step);
+      } else {
+        fadeRaf = null;
+        if (onDone) onDone();
+      }
+    }
+    fadeRaf = requestAnimationFrame(step);
+  }
+
+  function playWithFadeIn() {
+    if (!audioAvailable || manualMute) return;
+    ensureAudioGraph();
+    setLevel(0);
+    let playPromise;
+    try {
+      playPromise = audioEl.play();
+    } catch {
+      return;
+    }
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          if (!audioAvailable || manualMute) {
+            audioEl.pause();
+            return;
+          }
+          isPlaying = true;
+          setToggleUI(true);
+          rampVolume(0, targetVol, fadeInMs);
+        })
+        .catch(() => {
+          isPlaying = false;
+          setToggleUI(false);
+        });
+    } else {
+      isPlaying = true;
+      setToggleUI(true);
+      rampVolume(0, targetVol, fadeInMs);
+    }
+  }
+
+  function pauseWithFadeOut(onPaused) {
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    const current = getCurrentLevel();
+    rampVolume(current, 0, fadeOutMs, () => {
+      audioEl.pause();
       isPlaying = false;
-      toggleBtn.classList.remove("is-playing");
-      toggleBtn.setAttribute("aria-pressed", "false");
-      toggleBtn.setAttribute("aria-label", "Unmute ambient sound");
+      setToggleUI(false);
+      if (onPaused) onPaused();
+    });
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (!audioAvailable) return;
+    if (isPlaying) {
+      manualMute = true;
+      sessionStorage.setItem(SESSION_MUTE_KEY, "true");
+      pauseWithFadeOut();
+    } else {
+      manualMute = false;
+      sessionStorage.setItem(SESSION_MUTE_KEY, "false");
+      playWithFadeIn();
     }
   });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!audioAvailable) return;
+    if (document.hidden) {
+      if (isPlaying) {
+        if (fadeRaf) cancelAnimationFrame(fadeRaf);
+        audioEl.pause();
+        isPlaying = false;
+        setToggleUI(false);
+      }
+    } else if (!manualMute && audioEl.dataset.started === "true") {
+      playWithFadeIn();
+    }
+  });
+
+  return {
+    startFromGesture() {
+      if (!audioAvailable) return;
+      audioEl.dataset.started = "true";
+      if (!manualMute) {
+        playWithFadeIn();
+      }
+    },
+  };
+}
+
+/* ==========================================================================
+   8. RSVP FORM (WHATSAPP + CLIPBOARD FALLBACK) & WEB SHARE API
+   ========================================================================== */
+function setupRsvpAndShare() {
+  const form = document.getElementById("rsvp-form");
+  const nameInput = document.getElementById("guest-name");
+  const countSelect = document.getElementById("guest-count");
+  const messageInput = document.getElementById("guest-message");
+  const nameError = document.getElementById("guest-name-error");
+  const submitBtn = document.getElementById("rsvp-submit-btn");
+  const statusEl = document.getElementById("rsvp-status");
+  const shareBtn = document.getElementById("share-btn");
+
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  if (form && nameInput && countSelect && messageInput && statusEl) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const guestName = nameInput.value.trim();
+
+      if (!guestName) {
+        if (nameError) nameError.textContent = "Please enter your name.";
+        nameInput.focus();
+        return;
+      }
+      if (nameError) nameError.textContent = "";
+
+      const submitLabel = submitBtn ? submitBtn.querySelector("span") : null;
+      const originalLabel = submitLabel ? submitLabel.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = "Opening WhatsApp...";
+      }
+
+      const guestCount = countSelect.value;
+      const guestMessage = messageInput.value.trim();
+      const cleanPhone = String(CONFIG.whatsappNumber).replace(/\D/g, "");
+
+      const lines = [
+        "Assalamu Alaikum,",
+        `RSVP for ${CONFIG.eventTitle} (${CONFIG.dateDisplay})`,
+        "",
+        `Name: ${guestName}`,
+        `Guests: ${guestCount}`,
+      ];
+      if (guestMessage) {
+        lines.push(`Message & Dua: ${guestMessage}`);
+      }
+
+      const plainMessage = lines.join("\n");
+      const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(plainMessage)}`;
+
+      let popup = null;
+      try {
+        popup = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      } catch {
+        popup = null;
+      }
+
+      statusEl.innerHTML = "";
+      if (popup) {
+        statusEl.appendChild(
+          document.createTextNode("Opening WhatsApp with your RSVP. If it didn't open, ")
+        );
+      } else {
+        const copied = await copyToClipboard(plainMessage);
+        statusEl.appendChild(
+          document.createTextNode(
+            copied
+              ? "Popup blocked — RSVP message copied to clipboard. "
+              : "Your RSVP is ready — "
+          )
+        );
+      }
+
+      const fallbackLink = document.createElement("a");
+      fallbackLink.href = whatsappUrl;
+      fallbackLink.target = "_blank";
+      fallbackLink.rel = "noopener noreferrer";
+      fallbackLink.textContent = "tap here to send on WhatsApp";
+      statusEl.appendChild(fallbackLink);
+
+      setTimeout(() => {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          if (submitLabel && originalLabel) submitLabel.textContent = originalLabel;
+        }
+      }, 600);
+    });
+  }
+
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const shareUrl = CONFIG.siteUrl || window.location.href;
+      const shareData = {
+        title: CONFIG.shareTitle,
+        text: CONFIG.shareText,
+        url: shareUrl,
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          if (statusEl) statusEl.textContent = "Thank you for sharing the invitation.";
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // WhatsApp share fallback on desktop / unsupported browsers
+      const waShareText = `${CONFIG.shareText}\n\n${shareUrl}`;
+      const waShareUrl = `https://wa.me/?text=${encodeURIComponent(waShareText)}`;
+      window.open(waShareUrl, "_blank", "noopener,noreferrer");
+      if (statusEl) {
+        statusEl.textContent = "Opened WhatsApp to share this invitation.";
+      }
+    });
+  }
 }

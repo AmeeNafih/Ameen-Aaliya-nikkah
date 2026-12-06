@@ -1,0 +1,12 @@
+{
+  "name": "nikah-og-generator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate:og": "node generate-og.mjs",
+    "verify:meta": "node verify-meta.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.49.1"
+  }
+}

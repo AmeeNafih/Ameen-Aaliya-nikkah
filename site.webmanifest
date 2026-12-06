@@ -1,0 +1,21 @@
+{
+  "name": "Ameen & Aaliya — Nikah Invitation",
+  "short_name": "Ameen & Aaliya",
+  "description": "Nikah Invitation — Thursday, 28 January 2027 at 11:30 AM IST, Muhyidheen Juma Masjid, Erattupetta.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#0F3D2E",
+  "icons": [
+    {
+      "src": "/assets/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
