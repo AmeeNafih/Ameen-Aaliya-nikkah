@@ -10,8 +10,8 @@ const CONFIG = {
   brideShortName: "Aaliya",
 
   // Optional Parents' Names (leave empty "" to keep hidden)
-  groomParents: "",
-  brideParents: "",
+  groomParents: "Son of\nAbdul Nafi Padippurackal & Hasina Nafi",
+  brideParents: "Daughter of\nRifai Vettikkal & Nusaifa Rifai",
 
   // Event Details
   eventTitle: "Nikah of Ameen & Aaliya",
@@ -56,7 +56,6 @@ document.addEventListener("DOMContentLoaded", () => {
   bindConfigToDOM();
   setupCalendarActions();
   setupCountdown();
-  setupRsvpAndShare();
 
   if (CONFIG.enableAudio) {
     setupAmbientAudio();
@@ -880,93 +879,4 @@ function setupAmbientAudio() {
       toggleBtn.setAttribute("aria-label", "Unmute ambient sound");
     }
   });
-}
-
-/* ==========================================================================
-   8. RSVP FORM (WHATSAPP) & WEB SHARE API
-   ========================================================================== */
-function setupRsvpAndShare() {
-  const form = document.getElementById("rsvp-form");
-  const nameInput = document.getElementById("guest-name");
-  const countSelect = document.getElementById("guest-count");
-  const messageInput = document.getElementById("guest-message");
-  const nameError = document.getElementById("guest-name-error");
-  const statusEl = document.getElementById("rsvp-status");
-  const shareBtn = document.getElementById("share-btn");
-
-  if (form && nameInput && countSelect && messageInput && statusEl) {
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const guestName = nameInput.value.trim();
-
-      if (!guestName) {
-        if (nameError) nameError.textContent = "Please enter your name.";
-        nameInput.focus();
-        return;
-      }
-      if (nameError) nameError.textContent = "";
-
-      const guestCount = countSelect.value;
-      const guestMessage = messageInput.value.trim();
-      const cleanPhone = String(CONFIG.whatsappNumber).replace(/\D/g, "");
-
-      const lines = [
-        `Assalamu Alaikum,`,
-        `RSVP for ${CONFIG.eventTitle} (${CONFIG.dateDisplay})`,
-        ``,
-        `Name: ${guestName}`,
-        `Guests: ${guestCount}`,
-      ];
-      if (guestMessage) {
-        lines.push(`Message & Dua: ${guestMessage}`);
-      }
-
-      const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(lines.join("\n"))}`;
-      const popup = window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-
-      statusEl.innerHTML = "";
-      const note = document.createTextNode(
-        popup
-          ? "Opening WhatsApp with your RSVP. If it didn't open, "
-          : "Your RSVP is ready — "
-      );
-      const fallbackLink = document.createElement("a");
-      fallbackLink.href = whatsappUrl;
-      fallbackLink.target = "_blank";
-      fallbackLink.rel = "noopener noreferrer";
-      fallbackLink.textContent = "tap here to send on WhatsApp";
-
-      statusEl.appendChild(note);
-      statusEl.appendChild(fallbackLink);
-    });
-  }
-
-  if (shareBtn) {
-    shareBtn.addEventListener("click", async () => {
-      const shareUrl = window.location.href;
-      const shareData = {
-        title: CONFIG.shareTitle,
-        text: CONFIG.shareText,
-        url: shareUrl,
-      };
-
-      if (navigator.share) {
-        try {
-          await navigator.share(shareData);
-          if (statusEl) statusEl.textContent = "Thank you for sharing the invitation.";
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-
-      // WhatsApp fallback for browsers without Web Share API
-      const waShareText = `${CONFIG.shareText}\n\n${shareUrl}`;
-      const waShareUrl = `https://wa.me/?text=${encodeURIComponent(waShareText)}`;
-      window.open(waShareUrl, "_blank", "noopener,noreferrer");
-      if (statusEl) {
-        statusEl.textContent = "Opened WhatsApp to share this invitation.";
-      }
-    });
-  }
 }
