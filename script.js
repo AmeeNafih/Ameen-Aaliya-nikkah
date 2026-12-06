@@ -18,7 +18,7 @@ const CONFIG = {
   dateDisplay: "Thursday, 28 January 2027",
   dateShort: "28 . 01 . 2027",
   timeDisplay: "11:30 AM",
-  eventIsoDateTime: "2027-01-28T11:30:00+05:30", // 11:30 AM IST (Asia/Kolkata)
+  eventIsoDateTime: "2027-01-28T11:30:00+05:30", // 11:30 AM
   eventDurationHours: 2,
 
   // Venue & Location
@@ -37,7 +37,7 @@ const CONFIG = {
   whatsappNumber: "919020646620",
   shareTitle: "Ameen & Aaliya | Nikah Invitation",
   shareText:
-    "In the name of Allah, Ameen & Aaliya warmly invite you to our Nikah on Thursday, 28 January 2027 at 11:30 AM IST at Muhyidheen Juma Masjid, Erattupetta.",
+    "In the name of Allah, Ameen & Aaliya warmly invite you to our Nikah on Thursday, 28 January 2027 at 11:30 AM at Muhyidheen Juma Masjid, Erattupetta.",
 
   // Background Music (soft, loopable track supplied at assets/music.mp3)
   audio: {
@@ -194,17 +194,15 @@ function setupCalendarActions() {
   const startUtc = formatUtcForCalendar(startDate);
   const endUtc = formatUtcForCalendar(endDate);
 
-  // Google Calendar link (IST / Asia/Kolkata)
+  // Google Calendar link
   const gcalBtn = document.getElementById("gcal-btn");
   if (gcalBtn) {
-    const endHour = String(11 + CONFIG.eventDurationHours).padStart(2, "0");
     const params = new URLSearchParams({
       action: "TEMPLATE",
       text: CONFIG.eventTitle,
-      dates: `20270128T113000/20270128T${endHour}3000`,
-      ctz: "Asia/Kolkata",
+      dates: `${startUtc}/${endUtc}`,
       location: CONFIG.venueAddress,
-      details: `Nikah of ${CONFIG.groomFullName} & ${CONFIG.brideFullName} on ${CONFIG.dateDisplay} at ${CONFIG.timeDisplay} IST.`,
+      details: `Nikah of ${CONFIG.groomFullName} & ${CONFIG.brideFullName} on ${CONFIG.dateDisplay} at ${CONFIG.timeDisplay}.`,
     });
     gcalBtn.href = `https://calendar.google.com/calendar/render?${params.toString()}`;
   }
@@ -236,7 +234,7 @@ function setupCalendarActions() {
         "BEGIN:VALARM",
         "TRIGGER:-P1D",
         "ACTION:DISPLAY",
-        `DESCRIPTION:${escapeIcsText(`Reminder: ${CONFIG.eventTitle} tomorrow at ${CONFIG.timeDisplay} IST`)}`,
+        `DESCRIPTION:${escapeIcsText(`Reminder: ${CONFIG.eventTitle} tomorrow at ${CONFIG.timeDisplay}`)}`,
         "END:VALARM",
         "END:VEVENT",
         "END:VCALENDAR",
