@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ameen &amp; Aaliya | Nikah Invitation | 28 January 2027</title>
+  <meta name="description" content="In the name of Allah, the Most Gracious, the Most Merciful. Ameen Nafih and Aaliya Rifai request the honour of your presence at their Nikah on Thursday, 28 January 2027 at 11:30 AM IST, Muhyidheen Juma Masjid, Erattupetta." />
+  <meta name="theme-color" content="#0F3D2E" />
+
+  <!-- Open Graph / WhatsApp Link Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ameen &amp; Aaliya | Nikah Invitation | 28 January 2027" />
+  <meta property="og:description" content="Thursday, 28 January 2027 at 11:30 AM IST · Muhyidheen Juma Masjid, Erattupetta, Aruvithura, Kottayam, Kerala." />
+  <meta property="og:image" content="assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ameen &amp; Aaliya — Nikah Invitation, 28 January 2027" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ameen &amp; Aaliya | Nikah Invitation | 28 January 2027" />
+  <meta name="twitter:description" content="Request the honour of your presence at the Nikah of Ameen Nafih &amp; Aaliya Rifai on 28 January 2027." />
+  <meta name="twitter:image" content="assets/og-image.png" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to invitation</a>
+
+  <!-- Custom desktop cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__ring"></span>
+    <span class="cursor__dot"></span>
+  </div>
+
+  <!-- Sealed Card / Arch Curtain Entrance Loader -->
+  <div class="loader" id="loader" role="dialog" aria-modal="true" aria-label="Nikah Invitation Entrance">
+    <div class="loader__panel loader__panel--top" aria-hidden="true">
+      <div class="loader__frame loader__frame--top"></div>
+    </div>
+    <div class="loader__panel loader__panel--bottom" aria-hidden="true">
+      <div class="loader__frame loader__frame--bottom"></div>
+    </div>
+    <div class="loader__seam" aria-hidden="true"></div>
+
+    <button class="loader__seal-btn" id="loader-open-btn" type="button" aria-label="Open Nikah invitation">
+      <svg class="loader__seal-svg" viewBox="0 0 120 120" width="112" height="112" fill="none" aria-hidden="true">
+        <!-- Outer scalloped wax-seal ring -->
+        <circle cx="60" cy="60" r="54" stroke="#C9A96E" stroke-width="0.9" stroke-dasharray="3 3" />
+        <circle cx="60" cy="60" r="46" fill="#0F3D2E" stroke="#C9A96E" stroke-width="1.2" />
+        <circle cx="60" cy="60" r="40" stroke="#C9A96E" stroke-width="0.6" stroke-opacity="0.7" />
+        <!-- Eight-pointed Rub el Hizb motif -->
+        <rect x="33" y="33" width="54" height="54" stroke="#C9A96E" stroke-width="0.75" stroke-opacity="0.55" />
+        <rect x="33" y="33" width="54" height="54" transform="rotate(45 60 60)" stroke="#C9A96E" stroke-width="0.75" stroke-opacity="0.55" />
+        <text x="60" y="65" text-anchor="middle" fill="#FAF7F2" font-family="Cormorant Garamond, Georgia, serif" font-size="22" font-weight="400" letter-spacing="2">A·A</text>
+      </svg>
+      <span class="loader__hint">Open Invitation</span>
+    </button>
+  </div>
+
+  <!-- Ambient Audio Toggle (mute by default) -->
+  <button class="audio-toggle" id="audio-toggle" type="button" aria-pressed="false" aria-label="Unmute ambient sound" hidden>
+    <span class="audio-toggle__bars" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </span>
+    <span class="audio-toggle__label">Sound</span>
+  </button>
+
+  <main id="main-content">
+    <!-- 1. HERO / INTRO -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <!-- Faint parallax geometric lattice -->
+      <div class="pattern-layer pattern-layer--hero" data-parallax="0.18" aria-hidden="true"></div>
+
+      <!-- Subtle floating gold light particles -->
+      <canvas class="hero__particles" id="hero-particles" aria-hidden="true"></canvas>
+
+      <!-- Architectural Mihrab / Pointed Arch Window Outline -->
+      <div class="hero__arch-wrap" data-parallax="0.08" aria-hidden="true">
+        <svg class="hero__arch-svg" viewBox="0 0 680 860" fill="none" preserveAspectRatio="xMidYMid meet">
+          <!-- Outer pointed mihrab arch -->
+          <path class="draw-path hero-arch-path"
+                d="M44 845 V370 C44 195 180 92 340 24 C500 92 636 195 636 370 V845"
+                stroke="#C9A96E" stroke-width="1" stroke-opacity="0.55" />
+          <!-- Inner recessed arch -->
+          <path class="draw-path hero-arch-path-inner"
+                d="M70 845 V378 C70 218 196 122 340 60 C484 122 610 218 610 378 V845"
+                stroke="#C9A96E" stroke-width="0.7" stroke-opacity="0.35" />
+          <!-- Apex eight-pointed star -->
+          <g class="hero-arch-star" transform="translate(340, 86)">
+            <rect x="-11" y="-11" width="22" height="22" stroke="#C9A96E" stroke-width="0.85" stroke-opacity="0.7" />
+            <rect x="-11" y="-11" width="22" height="22" transform="rotate(45)" stroke="#C9A96E" stroke-width="0.85" stroke-opacity="0.7" />
+            <circle cx="0" cy="0" r="2.8" fill="#C9A96E" fill-opacity="0.7" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="container hero__content">
+        <div class="hero__bismillah">
+          <p class="arabic-text hero__bismillah-ar" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
+          <p class="hero__bismillah-en">In the name of Allah, the Most Gracious, the Most Merciful</p>
+        </div>
+
+        <header class="hero__names">
+          <h1 class="hero__title" id="hero-title" aria-label="Ameen &amp; Aaliya">
+            <span class="hero__name-line" data-bind="groomShortName">Ameen</span>
+            <span class="hero__amp" aria-hidden="true">&amp;</span>
+            <span class="hero__name-line" data-bind="brideShortName">Aaliya</span>
+          </h1>
+        </header>
+
+        <!-- Animated gold line drawing beneath -->
+        <div class="hero__divider" aria-hidden="true">
+          <svg viewBox="0 0 320 20" width="260" height="16" fill="none">
+            <line class="hero__line-left" x1="160" y1="10" x2="12" y2="10" stroke="#C9A96E" stroke-width="1" />
+            <line class="hero__line-right" x1="160" y1="10" x2="308" y2="10" stroke="#C9A96E" stroke-width="1" />
+            <rect x="155" y="5" width="10" height="10" transform="rotate(45 160 10)" stroke="#C9A96E" stroke-width="1" fill="#FAF7F2" />
+          </svg>
+        </div>
+
+        <p class="hero__subtitle">Request the honour of your presence at their Nikah</p>
+        <p class="hero__date" data-bind="dateShort">28 . 01 . 2027</p>
+      </div>
+
+      <a class="hero__scroll" href="#families" aria-label="Scroll down to invitation details">
+        <span class="hero__scroll-label">Scroll</span>
+        <span class="hero__scroll-track" aria-hidden="true">
+          <span class="hero__scroll-thumb"></span>
+        </span>
+      </a>
+    </section>
+
+    <!-- 2. NAMES AND FAMILIES -->
+    <section class="section families" id="families" aria-labelledby="families-heading">
+      <div class="container">
+        <p class="eyebrow reveal-fade" id="families-heading">With Gratitude to Almighty Allah</p>
+
+        <div class="families__grid">
+          <article class="families__person">
+            <span class="families__role reveal-fade">The Groom</span>
+            <h2 class="families__name split-reveal" data-bind="groomFullName">Ameen Nafih</h2>
+            <p class="families__parents reveal-fade" data-bind-optional="groomParents" hidden></p>
+          </article>
+
+          <!-- Crescent and Star Motif -->
+          <div class="families__motif" aria-hidden="true">
+            <svg viewBox="0 0 84 84" width="68" height="68" fill="none">
+              <circle cx="42" cy="42" r="36" stroke="#C9A96E" stroke-width="0.65" stroke-opacity="0.45" stroke-dasharray="2 3" />
+              <!-- Crescent -->
+              <path class="draw-on-scroll"
+                    d="M47 22 A19 19 0 1 0 58 53 A15 15 0 1 1 47 22 Z"
+                    stroke="#C9A96E" stroke-width="1.2" stroke-linejoin="round" />
+              <!-- Eight-pointed star -->
+              <rect class="draw-on-scroll" x="49" y="29" width="10" height="10" stroke="#C9A96E" stroke-width="0.9" />
+              <rect class="draw-on-scroll" x="49" y="29" width="10" height="10" transform="rotate(45 54 34)" stroke="#C9A96E" stroke-width="0.9" />
+            </svg>
+          </div>
+
+          <article class="families__person">
+            <span class="families__role reveal-fade">The Bride</span>
+            <h2 class="families__name split-reveal" data-bind="brideFullName">Aaliya Rifai</h2>
+            <p class="families__parents reveal-fade" data-bind-optional="brideParents" hidden></p>
+          </article>
+        </div>
+
+        <div class="hairline-divider reveal-fade" aria-hidden="true">
+          <span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THE NIKAH (DETAILS CARD) -->
+    <section class="section ceremony" id="ceremony" aria-labelledby="ceremony-heading">
+      <div class="pattern-layer pattern-layer--subtle" data-parallax="-0.12" aria-hidden="true"></div>
+      <div class="container">
+        <p class="eyebrow reveal-fade">The Sacred Union</p>
+        <h2 class="section-title split-reveal" id="ceremony-heading">The Nikah</h2>
+
+        <div class="ceremony-card" id="ceremony-card">
+          <!-- Animated Gold Border Frame -->
+          <svg class="ceremony-card__border" viewBox="0 0 800 420" preserveAspectRatio="none" aria-hidden="true">
+            <rect class="ceremony-border-rect" x="1.5" y="1.5" width="797" height="417" rx="16" fill="none" stroke="#C9A96E" stroke-width="1.2" />
+            <rect class="ceremony-border-inner" x="10" y="10" width="780" height="400" rx="11" fill="none" stroke="#C9A96E" stroke-width="0.6" stroke-opacity="0.45" />
+          </svg>
+
+          <div class="ceremony-card__grid">
+            <!-- Date -->
+            <div class="ceremony-item">
+              <div class="ceremony-item__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="40" height="40" fill="none">
+                  <rect class="draw-on-scroll" x="7" y="11" width="34" height="30" rx="3" stroke="#C9A96E" stroke-width="1.25" />
+                  <line class="draw-on-scroll" x1="7" y1="19" x2="41" y2="19" stroke="#C9A96E" stroke-width="1.1" />
+                  <line class="draw-on-scroll" x1="16" y1="6" x2="16" y2="13" stroke="#C9A96E" stroke-width="1.25" stroke-linecap="round" />
+                  <line class="draw-on-scroll" x1="32" y1="6" x2="32" y2="13" stroke="#C9A96E" stroke-width="1.25" stroke-linecap="round" />
+                  <rect class="draw-on-scroll" x="21" y="27" width="6" height="6" transform="rotate(45 24 30)" stroke="#0F3D2E" stroke-width="1.1" />
+                </svg>
+              </div>
+              <span class="ceremony-item__label">Date</span>
+              <p class="ceremony-item__value" data-bind="dateDisplay">Thursday, 28 January 2027</p>
+              <p class="ceremony-item__sub">Insha'Allah</p>
+            </div>
+
+            <!-- Time -->
+            <div class="ceremony-item">
+              <div class="ceremony-item__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="40" height="40" fill="none">
+                  <circle class="draw-on-scroll" cx="24" cy="24" r="17" stroke="#C9A96E" stroke-width="1.25" />
+                  <circle class="draw-on-scroll" cx="24" cy="24" r="12.5" stroke="#C9A96E" stroke-width="0.6" stroke-dasharray="2 3" />
+                  <path class="draw-on-scroll" d="M24 14 V24 L30 27.5" stroke="#0F3D2E" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="24" cy="24" r="1.6" fill="#C9A96E" />
+                </svg>
+              </div>
+              <span class="ceremony-item__label">Time</span>
+              <p class="ceremony-item__value" data-bind="timeDisplay">11:30 AM</p>
+              <p class="ceremony-item__sub">IST (Asia/Kolkata)</p>
+            </div>
+
+            <!-- Venue -->
+            <div class="ceremony-item">
+              <div class="ceremony-item__icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" width="40" height="40" fill="none">
+                  <!-- Minimalist mosque dome & arch -->
+                  <path class="draw-on-scroll" d="M24 7 C24 7 13 15 13 24 H35 C35 15 24 7 24 7 Z" stroke="#C9A96E" stroke-width="1.2" stroke-linejoin="round" />
+                  <path class="draw-on-scroll" d="M10 24 V41 H38 V24" stroke="#C9A96E" stroke-width="1.2" stroke-linejoin="round" />
+                  <path class="draw-on-scroll" d="M20 41 V32 C20 29 24 27 24 27 C24 27 28 29 28 32 V41" stroke="#0F3D2E" stroke-width="1.2" />
+                  <line class="draw-on-scroll" x1="24" y1="4" x2="24" y2="7" stroke="#C9A96E" stroke-width="1.2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <span class="ceremony-item__label">Venue</span>
+              <p class="ceremony-item__value" data-bind="venueName">Muhyidheen Juma Masjid</p>
+              <p class="ceremony-item__sub" data-bind="venueArea">Erattupetta, Aruvithura, Kottayam, Kerala</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LIVE COUNTDOWN (DARK EMERALD NIGHT SECTION) -->
+    <section class="section countdown" id="countdown" aria-labelledby="countdown-heading">
+      <div class="pattern-layer pattern-layer--night" data-parallax="0.16" aria-hidden="true"></div>
+      <div class="countdown__stars" aria-hidden="true"></div>
+
+      <div class="container countdown__inner">
+        <p class="eyebrow eyebrow--gold reveal-fade">Counting the Moments</p>
+        <h2 class="section-title section-title--light split-reveal" id="countdown-heading">Until We Say Qubool</h2>
+
+        <div class="countdown__grid" id="countdown-grid" role="timer" aria-live="off" aria-label="Countdown to the Nikah">
+          <div class="countdown__unit">
+            <div class="countdown__value-wrap">
+              <span class="countdown__value" id="cd-days">000</span>
+            </div>
+            <span class="countdown__label">Days</span>
+          </div>
+
+          <span class="countdown__sep" aria-hidden="true">:</span>
+
+          <div class="countdown__unit">
+            <div class="countdown__value-wrap">
+              <span class="countdown__value" id="cd-hours">00</span>
+            </div>
+            <span class="countdown__label">Hours</span>
+          </div>
+
+          <span class="countdown__sep" aria-hidden="true">:</span>
+
+          <div class="countdown__unit">
+            <div class="countdown__value-wrap">
+              <span class="countdown__value" id="cd-minutes">00</span>
+            </div>
+            <span class="countdown__label">Minutes</span>
+          </div>
+
+          <span class="countdown__sep" aria-hidden="true">:</span>
+
+          <div class="countdown__unit">
+            <div class="countdown__value-wrap">
+              <span class="countdown__value" id="cd-seconds">00</span>
+            </div>
+            <span class="countdown__label">Seconds</span>
+          </div>
+        </div>
+
+        <p class="countdown__completed" id="countdown-completed" hidden>
+          Alhamdulillah, we are married
+        </p>
+
+        <p class="countdown__meta reveal-fade">
+          Thursday, 28 January 2027 · 11:30 AM IST
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. VENUE AND LOCATION -->
+    <section class="section location" id="location" aria-labelledby="location-heading">
+      <div class="container">
+        <p class="eyebrow reveal-fade">The Gathering</p>
+        <h2 class="section-title split-reveal" id="location-heading">Venue &amp; Directions</h2>
+        <p class="location__address reveal-fade" data-bind="venueAddress">
+          Muhyidheen Juma Masjid, Erattupetta, Aruvithura, Kottayam, Kerala
+        </p>
+
+        <div class="location__arch-frame reveal-mask">
+          <div class="location__arch-outline" aria-hidden="true"></div>
+          <iframe
+            id="venue-map"
+            class="location__map"
+            title="Map showing Muhyidheen Juma Masjid, Erattupetta, Aruvithura, Kottayam, Kerala"
+            src="https://maps.google.com/maps?q=9.685854,76.7790736&amp;z=16&amp;output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
+        </div>
+
+        <div class="location__actions reveal-fade">
+          <a class="btn btn--primary magnetic" id="directions-btn" href="https://maps.app.goo.gl/xpNLeyqKsWgZ9dVJ6" target="_blank" rel="noopener noreferrer">
+            <span>Get Directions</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <path d="M5 15 L15 5 M8 5 H15 V12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+
+          <button class="btn btn--outline magnetic" id="ics-btn" type="button">
+            <span>Add to Calendar (.ics)</span>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <rect x="3" y="4.5" width="14" height="12.5" rx="2" stroke="currentColor" stroke-width="1.3" />
+              <line x1="3" y1="8.5" x2="17" y2="8.5" stroke="currentColor" stroke-width="1.1" />
+              <line x1="7" y1="2.5" x2="7" y2="5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+              <line x1="13" y1="2.5" x2="13" y2="5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <a class="btn btn--ghost magnetic" id="gcal-btn" href="#" target="_blank" rel="noopener noreferrer">
+            <span>Google Calendar</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DUA -->
+    <section class="section dua" id="dua" aria-labelledby="dua-heading">
+      <div class="container dua__inner">
+        <div class="dua__ornament reveal-fade" aria-hidden="true">
+          <svg viewBox="0 0 120 28" width="120" height="28" fill="none">
+            <line x1="0" y1="14" x2="44" y2="14" stroke="#C9A96E" stroke-width="0.8" />
+            <rect x="55" y="9" width="10" height="10" transform="rotate(45 60 14)" stroke="#C9A96E" stroke-width="1" />
+            <rect x="55" y="9" width="10" height="10" stroke="#C9A96E" stroke-width="0.7" />
+            <line x1="76" y1="14" x2="120" y2="14" stroke="#C9A96E" stroke-width="0.8" />
+          </svg>
+        </div>
+
+        <p class="eyebrow reveal-fade" id="dua-heading">A Prayer for the Couple</p>
+
+        <blockquote class="dua__quote reveal-fade">
+          <p class="arabic-text dua__arabic" lang="ar" dir="rtl">
+            بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ
+          </p>
+          <p class="dua__translit">
+            Barakallahu laka wa baraka alayka wa jama'a baynakuma fi khayr
+          </p>
+          <footer class="dua__translation">
+            "May Allah bless you, and shower His blessings upon you, and join you together in goodness."
+          </footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 7. RSVP AND BLESSINGS -->
+    <section class="section rsvp" id="rsvp" aria-labelledby="rsvp-heading">
+      <div class="pattern-layer pattern-layer--subtle" data-parallax="0.1" aria-hidden="true"></div>
+      <div class="container rsvp__container">
+        <p class="eyebrow reveal-fade">Kindly Respond</p>
+        <h2 class="section-title split-reveal" id="rsvp-heading">RSVP &amp; Blessings</h2>
+        <p class="rsvp__intro reveal-fade">
+          Your presence and prayers are the greatest blessing we could ask for. Please let us know if you will join us.
+        </p>
+
+        <form class="rsvp-form reveal-fade" id="rsvp-form" novalidate>
+          <div class="rsvp-form__field">
+            <label class="rsvp-form__label" for="guest-name">Your Full Name</label>
+            <input class="rsvp-form__input" id="guest-name" name="guestName" type="text" autocomplete="name" required placeholder="e.g. Tariq &amp; Family" />
+            <span class="rsvp-form__error" id="guest-name-error" role="alert"></span>
+          </div>
+
+          <div class="rsvp-form__field">
+            <label class="rsvp-form__label" for="guest-count">Number of Guests</label>
+            <select class="rsvp-form__input rsvp-form__select" id="guest-count" name="guestCount">
+              <option value="1">1 Guest</option>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+              <option value="5">5 Guests</option>
+              <option value="6+">6+ Guests (Family)</option>
+            </select>
+          </div>
+
+          <div class="rsvp-form__field">
+            <label class="rsvp-form__label" for="guest-message">Dua or Message (Optional)</label>
+            <textarea class="rsvp-form__input rsvp-form__textarea" id="guest-message" name="guestMessage" rows="3" placeholder="Share a prayer or warm wish for Ameen &amp; Aaliya..."></textarea>
+          </div>
+
+          <div class="rsvp-form__actions">
+            <button class="btn btn--primary btn--full magnetic" type="submit">
+              <span>Send RSVP via WhatsApp</span>
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M4 10 H16 M11 5 L16 10 L11 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <button class="btn btn--outline btn--full magnetic" id="share-btn" type="button">
+              <span>Share This Invitation</span>
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <circle cx="14.5" cy="4.5" r="2.2" stroke="currentColor" stroke-width="1.3" />
+                <circle cx="5.5" cy="10" r="2.2" stroke="currentColor" stroke-width="1.3" />
+                <circle cx="14.5" cy="15.5" r="2.2" stroke="currentColor" stroke-width="1.3" />
+                <path d="M7.5 9 L12.5 5.5 M7.5 11 L12.5 14.5" stroke="currentColor" stroke-width="1.2" />
+              </svg>
+            </button>
+          </div>
+
+          <p class="rsvp-form__status" id="rsvp-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. FOOTER -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__ornament" aria-hidden="true">
+        <svg class="footer__star-svg" viewBox="0 0 64 64" width="44" height="44" fill="none">
+          <rect x="16" y="16" width="32" height="32" stroke="#C9A96E" stroke-width="0.9" />
+          <rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)" stroke="#C9A96E" stroke-width="0.9" />
+          <circle cx="32" cy="32" r="5" stroke="#C9A96E" stroke-width="0.8" />
+          <circle cx="32" cy="32" r="1.5" fill="#C9A96E" />
+        </svg>
+      </div>
+
+      <p class="footer__signoff">With love, <span data-bind="coupleShort">Ameen &amp; Aaliya</span></p>
+      <p class="footer__thanks">Jazakallahu khairan for your prayers</p>
+    </div>
+  </footer>
+
+  <!-- GSAP, ScrollTrigger & Lenis via CDN (defer) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

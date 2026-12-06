@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <g stroke="#C9A96E" stroke-width="0.65" stroke-opacity="0.75">
+    <!-- Outer architectural lattice -->
+    <path d="M80 0 L160 80 L80 160 L0 80 Z" />
+    <rect x="23.43" y="23.43" width="113.14" height="113.14" />
+    <!-- Central eight-pointed star (Rub el Hizb) -->
+    <rect x="46" y="46" width="68" height="68" />
+    <rect x="46" y="46" width="68" height="68" transform="rotate(45 80 80)" />
+    <!-- Inner rosette -->
+    <circle cx="80" cy="80" r="14" />
+    <circle cx="80" cy="80" r="3.5" />
+    <!-- Corner connecting hairlines -->
+    <path d="M0 0 L32 32 M160 0 L128 32 M0 160 L32 128 M160 160 L128 128" />
+    <path d="M80 0 V24 M80 136 V160 M0 80 H24 M136 80 H160" />
+  </g>
+</svg>
